@@ -1,0 +1,80 @@
+{
+  "name": "LifeFlow",
+  "short_name": "LifeFlow",
+  "description": "আপনার দৈনন্দিন জীবনের সাথী",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "shortcuts": [
+    {
+      "name": "পানি +২৫০",
+      "short_name": "পানি +২৫০",
+      "description": "২৫০ মি.লি. পানি যোগ করুন",
+      "url": "./?a=water",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "ফোকাস শুরু",
+      "short_name": "ফোকাস",
+      "description": "ফোকাস টাইমার চালু করুন",
+      "url": "./?a=focus",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "আজকের ওষুধ",
+      "short_name": "ওষুধ",
+      "description": "ওষুধের তালিকা খুলুন",
+      "url": "./?a=med",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
