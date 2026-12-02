@@ -64,12 +64,19 @@ h2{font-size:18px;margin:20px 0 10px}small,.mu{color:var(--mu);font-size:13px}sm
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.qa button{min-height:76px;border-radius:16px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.qa span{font-size:24px}
 .wk{display:flex;align-items:flex-end;gap:8px;margin-top:10px}.wk div{flex:1;text-align:center}.wk i{display:block;border-radius:6px 6px 2px 2px;background:var(--pr);opacity:.85;margin-bottom:4px}.wk small{font-size:11px}
 .nav button{font-size:10px}
+.card,.item{border-radius:14px;margin-bottom:7px}.card{padding:10px 12px}.item{padding:6px 10px;gap:8px;min-height:48px}
+.item small,.card small{font-size:12px;line-height:1.35}h2,.row h2{font-size:16px;margin:14px 0 7px}
+.btn.sm{min-height:38px;padding:0 10px;font-size:13px}.x,.chk{width:38px;height:38px}.chk{font-size:17px}
+.stat b{font-size:21px}.hero{gap:12px}.ring,.ring svg{width:76px;height:76px}.ring b{font-size:17px}
+.qa button{min-height:58px;font-size:11px}.qa span{font-size:20px}.pc{min-height:60px;border-radius:14px;font-size:13px}.pc span{font-size:22px}
+.pb{margin-top:7px;height:8px}.empty{padding:14px 8px}.in{min-height:44px;margin:3px 0 10px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;flex:none}.sw.on{border-color:var(--tx)}
 </style></head><body>
 <div class="top"><div><b id="appName"></b>
 <button class="ib" onclick="openView('habits')" aria-label="হ্যাবিট মার্কার" style="width:auto;padding:0 6px">✅<small id="hbp" style="font-size:11px;margin-left:2px"></small></button>
 <button class="ib" onclick="openView('notif')" aria-label="Notifications">🔔<span class="badge" id="bdg"></span></button>
 <button class="ib" onclick="openView('profile')" aria-label="Profile">👤</button>
-<button class="ib" onclick="openView('settings')" aria-label="Settings">⚙️</button>
+
 </div></div>
 <main id="app"></main><nav class="nav" id="nav"></nav>
 <div id="sheet"></div><div id="toast"></div><div id="ov"></div>
@@ -525,36 +532,74 @@ const tgtText=e=>e.targetType==='time'?e.target+' সেকেন্ড':e.targe
 function pageExercise(){const td=today(),hs=D.history.filter(h=>h.type==='exercise'&&h.date===td),mins=D.history.filter(h=>(h.type==='exercise'||h.type==='meditation')&&h.date===td).reduce((a,h)=>a+(h.meta.min||0),0);
  return `<h2>আজকের অগ্রগতি</h2>`+card(`<div class="stats">${stat(hs.length,'সেশন')}${stat(mins,'মিনিট')}${stat(calculateStreak('exercise'),'দিনের স্ট্রিক')}</div>`)+
  `<div class="row"><h2>আমার ব্যায়াম</h2><button class="btn sm pr" onclick="openLibrary()">+ ব্যায়াম যোগ করুন</button></div>`+
- (D.exercises.map(e=>`<div class="item"><div class="grow" onclick="exDetail('${e.id}')"><b>${esc(e.name)}</b><small>${catName(e.category)} · ${tgtText(e)}</small></div><div style="flex-basis:100%;order:3" onclick="event.stopPropagation()">${ivCtl('e',e.id,e.stepInterval)}</div><button class="btn sm pr" onclick="startEx('${e.id}')">▶ শুরু</button></div>`).join('')||empty('এখনো কোনো ব্যায়াম নেই। উপরের বোতামে চাপুন।'))+
- routinesHtml()+`<div class="row"><h2>ধ্যান ও শ্বাস</h2><button class="btn sm pr" onclick="openMedLib()">+ ধ্যান যোগ করুন</button></div>`+((D.myMeds||[]).map(id=>MEDS.find(x=>x.id===id)).filter(Boolean).map(m=>`<div class="item"><div class="grow"><b>${m.name}</b><small>${m.min} মিনিট · ${m.desc}</small></div><button class="btn sm" onclick="startMed('${m.id}')">▶</button><button class="x" onclick="medRm('${m.id}')">🗑</button><div style="flex-basis:100%;order:3">${ivCtl('m',m.id,(D.medInt||{})[m.id]||1)}</div></div>`).join('')||empty('এখনো কোনো ধ্যান নেই'))}
-function openMedLib(){const my=D.myMeds||[];sheet('ধ্যান লাইব্রেরি',MEDS.filter(m=>!my.includes(m.id)).map(m=>`<div class="item"><div class="grow"><b>${m.name}</b><small>${m.min} মিনিট · ${m.desc}</small></div><button class="btn sm" onclick="medAdd('${m.id}')">যোগ করুন</button></div>`).join('')||empty('সব যোগ করা হয়েছে'))}
+ (D.exercises.map(e=>`<div class="item" style="${e.color?'border-left:4px solid '+e.color:''}"><div class="grow" onclick="exDetail('${e.id}')"><b>${esc(e.name)}</b><small>${catName(e.category)} · ${e.steps&&e.steps.length?e.steps.length+'টি ধাপ':tgtText(e)}</small></div><button class="x" onclick="openEd('e','${e.id}')" aria-label="সম্পাদনা">✏️</button><button class="btn sm pr" onclick="startEx('${e.id}')">▶</button></div>`).join('')||empty('এখনো কোনো ব্যায়াম নেই। উপরের বোতামে চাপুন।'))+
+  `<div class="row"><h2>ধ্যান ও শ্বাস</h2><button class="btn sm pr" onclick="openMedLib()">+ ধ্যান যোগ করুন</button></div>`+((D.myMeds||[]).map(medOf).filter(Boolean).map(m=>`<div class="item" style="${m.color?'border-left:4px solid '+m.color:''}"><div class="grow"><b>${esc(m.name)}</b><small>${m.min} মিনিট · শ্বাস ${m.cyc.join('-')}</small></div><button class="x" onclick="openEd('m','${m.id}')" aria-label="সম্পাদনা">✏️</button><button class="btn sm" onclick="startMed('${m.id}')">▶</button></div>`).join('')||empty('এখনো কোনো ধ্যান নেই'))}
+function openMedLib(){const my=D.myMeds||[];sheet('ধ্যান লাইব্রেরি',(allMeds().filter(m=>!my.includes(m.id)).map(m=>`<div class="item"><div class="grow"><b>${esc(m.name)}</b><small>${m.min} মিনিট · ${esc(m.desc||'')}</small></div><button class="btn sm" onclick="medAdd('${m.id}')">যোগ করুন</button></div>`).join('')||empty('সব যোগ করা হয়েছে'))+`<button class="btn wide" onclick="openEd('m','')">✍️ নিজের ধ্যান তৈরি করুন</button>`)}
 function medAdd(id){D.myMeds=D.myMeds||[];D.myMeds.push(id);save();closeSheet();render();toast('যোগ হয়েছে')}
 function ivCtl(k,id,v){return `<small>⏱ গণনার ব্যবধান: <b id="iv_${k}${id}">${v}</b> সেকেন্ড</small><input type="range" min="0.1" max="10" step="0.1" value="${v}" style="width:100%" aria-label="গণনার ব্যবধান" oninput="document.getElementById('iv_${k}${id}').textContent=this.value" onchange="setIv('${k}','${id}',+this.value)">`}
 function setIv(k,id,v){v=Math.min(10,Math.max(.1,v||1));if(k==='e'){const e=D.exercises.find(x=>x.id===id);if(e)e.stepInterval=v}else{D.medInt=D.medInt||{};D.medInt[id]=v}save()}
 function medRm(id){D.myMeds=(D.myMeds||[]).filter(x=>x!==id);save();render()}
-function startEx(id){const e=D.exercises.find(x=>x.id===id);sessionSheet({anim:exAnim(e,1),title:e.name,duration:e.targetType==='time'?e.target:0,reps:e.targetType==='reps'?e.target:0,count:e.targetType==='time',interval:e.stepInterval,onDone:m=>logAct('exercise',e.name,{min:m})})}
-function startMed(id){const m=MEDS.find(x=>x.id===id);sessionSheet({interval:(D.medInt||{})[id]||1,title:m.name,duration:m.min*60,breath:true,count:true,cyc:m.cyc,onDone:n=>logAct('meditation',m.name,{min:n})})}
+function startEx(id){const e=D.exercises.find(x=>x.id===id);if(e.steps&&e.steps.length)return playSteps(e);sessionSheet({anim:exAnim(e,1),title:e.name,duration:e.targetType==='time'?e.target:0,reps:e.targetType==='reps'?e.target:0,count:e.targetType==='time',interval:e.stepInterval,onDone:m=>logAct('exercise',e.name,{min:m})})}
+function startMed(id){const m=medOf(id);sessionSheet({interval:(D.medInt||{})[id]||1,title:m.name,duration:m.min*60,breath:true,count:true,cyc:m.cyc,onDone:n=>logAct('meditation',m.name,{min:n})})}
 function exDetail(id){const e=D.exercises.find(x=>x.id===id);
  sheet(e.name,`${exAnim(e)}<p>${esc(e.description||e.notes||'')}</p><small>⚠️ ব্যথা বা অস্বস্তি হলে থামুন। কোনো স্বাস্থ্য সমস্যা থাকলে আগে চিকিৎসকের পরামর্শ নিন।</small><p><b>লক্ষ্য:</b> ${tgtText(e)}<br><b>গণনার ব্যবধান:</b> ${e.stepInterval} সেকেন্ড${e.rest?'<br><b>বিশ্রাম:</b> '+e.rest+' সেকেন্ড':''}</p>`,
- [{t:'সরান',c:'bad',f:()=>{D.exercises=D.exercises.filter(x=>x.id!==id);save();toast('তালিকা থেকে সরানো হয়েছে');render()}},{t:'কাস্টমাইজ',f:()=>{setTimeout(()=>editEx(id),0)}},{t:'শুরু',c:'pr',f:()=>{setTimeout(()=>startEx(id),0)}}])}
+ [{t:'সরান',c:'bad',f:()=>{D.exercises=D.exercises.filter(x=>x.id!==id);save();toast('তালিকা থেকে সরানো হয়েছে');render()}},{t:'কাস্টমাইজ',f:()=>{setTimeout(()=>openEd('e',id),0)}},{t:'শুরু',c:'pr',f:()=>{setTimeout(()=>startEx(id),0)}}])}
 function editEx(id){const e=D.exercises.find(x=>x.id===id);formSheet('কাস্টমাইজ',[{k:'target',l:'লক্ষ্য ('+(e.targetType==='time'?'সেকেন্ড':'বার')+')',t:'number',v:e.target},{k:'stepInterval',l:'গণনার ব্যবধান (০.১–১০ সেকেন্ড)',t:'number',step:.1,v:e.stepInterval}],v=>{e.target=v.target||1;e.stepInterval=Math.min(10,Math.max(.1,v.stepInterval||1));save();toast('সংরক্ষণ করা হয়েছে');render()})}
 function openLibrary(){lib={q:'',c:'all'};sheet('ব্যায়াম লাইব্রেরি',`<input class="in" placeholder="খুঁজুন..." oninput="lib.q=this.value;libList()"><div class="chips">${CATS.map(c=>`<button class="chip ${c[0]==='all'?'on':''}" data-c="${c[0]}" onclick="libCat('${c[0]}')">${c[1]}</button>`).join('')}</div><div id="lList"></div><button class="btn wide" onclick="customEx()">✍️ নিজের ব্যায়াম তৈরি করুন</button>`);libList()}
 function libCat(k){lib.c=k;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.c===k));libList()}
 function libList(){const q=lib.q.toLowerCase();$('#lList').innerHTML=PRESETS.filter(p=>(lib.c==='all'||p.category===lib.c)&&(p.name+(p.en||'')+p.description+i18n(p.name+' '+p.description)).toLowerCase().includes(q)).map(p=>{const has=D.exercises.some(e=>e.presetId===p.id);return `<div class="item"><div class="grow"><b>${p.name}</b><small>${catName(p.category)} · ${p.difficulty} · ${tgtText(p)}</small></div><button class="btn sm" ${has?'disabled':''} onclick="addPreset('${p.id}')">${has?'যোগ হয়েছে':'যোগ করুন'}</button></div>`}).join('')||empty('কিছু পাওয়া যায়নি')}
 function addPreset(id){const p=PRESETS.find(x=>x.id===id);D.exercises.push({...p,id:uid(),presetId:p.id});save();toast('সংরক্ষণ করা হয়েছে');libList();render()}
-function customEx(){formSheet('নিজের ব্যায়াম',[{k:'name',l:'নাম',req:1},{k:'category',l:'ধরন',t:'select',o:CATS.slice(1),v:'full'},{k:'reps',l:'পুনরাবৃত্তি (বার)',t:'number',v:10},{k:'duration',l:'সময় (সেকেন্ড, দিলে সময়ভিত্তিক হবে)',t:'number',v:0},{k:'stepInterval',l:'গণনার ব্যবধান (সেকেন্ড)',t:'number',step:.1,v:D.settings.interval},{k:'rest',l:'বিশ্রাম (সেকেন্ড)',t:'number',v:30},{k:'notes',l:'নোট',t:'area'}],v=>{
- const time=v.duration>0;D.exercises.push({id:uid(),name:v.name,category:v.category,description:v.notes,notes:v.notes,difficulty:'নিজের',targetType:time?'time':'reps',target:time?v.duration:(v.reps||1),stepInterval:Math.min(10,Math.max(.1,v.stepInterval||1)),rest:v.rest,isPreset:false,active:true});save();toast('সংরক্ষণ করা হয়েছে');render()})}
+function customEx(){openEd('e','')}
+
+// ===== CUSTOM EDITOR (exercise + meditation) =====
+const COLS=['#0f766e','#2563eb','#7c3aed','#db2777','#ea580c','#ca8a04','#16a34a','#64748b'];
+const allMeds=()=>MEDS.concat(D.customMeds||[]).map(m=>({...m,...((D.medOv||{})[m.id]||{})}));
+const medOf=id=>allMeds().find(x=>x.id===id);
+let ed=null;
+const edN=(l,set,v,min,st)=>`<label class="fl">${l}<input class="in" type="number" min="${min}" step="${st||1}" value="${v}" onchange="${set}"></label>`;
+function openEd(k,id){if(k==='e'){const e=id&&D.exercises.find(x=>x.id===id);ed=e?JSON.parse(JSON.stringify(e)):{id:uid(),name:'',category:'full',targetType:'reps',target:10,stepInterval:D.settings.interval||1,rest:30,notes:'',color:COLS[0],steps:[],difficulty:'নিজের',isPreset:false,active:true};ed.steps=ed.steps||[];ed.color=ed.color||COLS[0]}
+ else{const m=id&&medOf(id);ed=m?JSON.parse(JSON.stringify(m)):{id:'c'+uid(),name:'',min:5,cyc:[4,0,6,0],desc:'',color:COLS[0],custom:1,breath:true};ed.color=ed.color||COLS[0];ed.int=(D.medInt||{})[ed.id]||1}
+ ed.k=k;edView()}
+function edMv(i,d){const j=i+d,a=ed.steps;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];edView()}
+function edView(){const E=ed.k==='e',sc=document.querySelector('.sh-b'),y=sc?sc.scrollTop:0,
+ sw=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px">${COLS.map(c=>`<button class="sw ${ed.color===c?'on':''}" style="background:${c}" aria-label="${c}" onclick="ed.color='${c}';edView()"></button>`).join('')}</div>`,
+ nm=`<label class="fl">নাম<input class="in" value="${esc(ed.name)}" onchange="ed.name=this.value.trim()"></label><div class="fl">রং</div>${sw}`;let b;
+ if(E){const tm=ed.targetType==='time';
+  b=nm+`<div class="row2"><label class="fl">ধরন<select class="in" onchange="ed.category=this.value">${CATS.slice(1).map(c=>`<option value="${c[0]}" ${c[0]===ed.category?'selected':''}>${c[1]}</option>`).join('')}</select></label><label class="fl">মাপ<select class="in" onchange="ed.targetType=this.value;edView()"><option value="reps" ${tm?'':'selected'}>বার</option><option value="time" ${tm?'selected':''}>সময়</option></select></label></div>`+
+  `<div class="row2">${edN('লক্ষ্য ('+(tm?'সেকেন্ড':'বার')+')',"ed.target=Math.max(1,+this.value||1)",ed.target,1)}${edN('গণনার ব্যবধান (সেকেন্ড)',"ed.stepInterval=Math.min(10,Math.max(.1,+this.value||1))",ed.stepInterval,0.1,0.1)}</div>`+
+  edN('ধাপের মাঝে বিশ্রাম (সেকেন্ড)',"ed.rest=Math.max(0,+this.value||0)",ed.rest||0,0)+
+  `<div class="row"><h2>ধাপ</h2><button class="btn sm" onclick="ed.steps.push({name:'',qty:ed.target,t:ed.targetType});edView()">+ ধাপ যোগ</button></div><small>ধাপ যোগ করলে শুরুতে ধাপগুলো একটার পর একটা চলবে।</small>`+
+  ed.steps.map((s,i)=>`<div class="item"><div class="grow"><input class="in" style="margin:0 0 6px" placeholder="ধাপের নাম" value="${esc(s.name)}" onchange="ed.steps[${i}].name=this.value.trim()"><div class="row2"><input class="in" type="number" min="1" style="margin:0" value="${s.qty}" onchange="ed.steps[${i}].qty=Math.max(1,+this.value||1)"><select class="in" style="margin:0" onchange="ed.steps[${i}].t=this.value"><option value="reps" ${s.t==='time'?'':'selected'}>বার</option><option value="time" ${s.t==='time'?'selected':''}>সেকেন্ড</option></select></div></div><div style="display:flex;flex-direction:column"><button class="x" onclick="edMv(${i},-1)" aria-label="ওপরে">▲</button><button class="x" onclick="edMv(${i},1)" aria-label="নিচে">▼</button></div><button class="x" onclick="ed.steps.splice(${i},1);edView()" aria-label="মুছুন">🗑</button></div>`).join('')+
+  `<label class="fl" style="margin-top:10px">নোট<textarea class="in" rows="2" onchange="ed.notes=ed.description=this.value">${esc(ed.notes||ed.description||'')}</textarea></label>`}
+ else{const P=['শ্বাস নিন','ধরে রাখুন','শ্বাস ছাড়ুন','বিরতি'];
+  b=nm+`<div class="row2">${edN('মোট সময় (মিনিট)',"ed.min=Math.max(1,+this.value||1)",ed.min,1)}${edN('গণনার ব্যবধান (সেকেন্ড)',"ed.int=Math.min(10,Math.max(.1,+this.value||1))",ed.int,0.1,0.1)}</div><div class="fl">শ্বাসের ধাপ (সেকেন্ড)</div><div class="row2">${P.map((q,i)=>`<label class="fl" style="font-size:12px">${q}<input class="in" type="number" min="${i%2?0:1}" value="${ed.cyc[i]}" onchange="ed.cyc[${i}]=Math.max(${i%2?0:1},+this.value||0)"></label>`).join('')}</div><label class="fl">বিবরণ<input class="in" value="${esc(ed.desc||'')}" onchange="ed.desc=this.value.trim()"></label>`}
+ const ex=E?D.exercises.some(x=>x.id===ed.id):(D.myMeds||[]).includes(ed.id);
+ sheet(ed.name||(E?'নতুন ব্যায়াম':'নতুন ধ্যান'),b,(ex?[{t:'সরান',c:'bad',f:()=>{if(E)D.exercises=D.exercises.filter(x=>x.id!==ed.id);else D.myMeds=(D.myMeds||[]).filter(x=>x!==ed.id);save();render()}}]:[]).concat([{t:'সংরক্ষণ',c:'pr',f:edSave}]));
+ const n=document.querySelector('.sh-b');if(n)n.scrollTop=y}
+function edSave(){if(!ed.name){toast('নাম দিন');return false}
+ if(ed.k==='e'){const o={...ed};delete o.k;o.steps=(o.steps||[]).filter(x=>x.name);const i=D.exercises.findIndex(x=>x.id===o.id);if(i<0)D.exercises.push(o);else D.exercises[i]=o}
+ else{const o={id:ed.id,name:ed.name,min:ed.min,cyc:ed.cyc,desc:ed.desc,color:ed.color,breath:true};
+  if(ed.custom){D.customMeds=D.customMeds||[];const i=D.customMeds.findIndex(x=>x.id===o.id);if(i<0)D.customMeds.push(o);else D.customMeds[i]=o}else{D.medOv=D.medOv||{};D.medOv[o.id]=o}
+  D.myMeds=D.myMeds||[];if(!D.myMeds.includes(o.id))D.myMeds.push(o.id);D.medInt=D.medInt||{};D.medInt[o.id]=ed.int}
+ save();toast('সংরক্ষণ করা হয়েছে');render()}
+function playSteps(e){const S=[];e.steps.forEach((x,i)=>{S.push({s:x});if(e.rest&&i<e.steps.length-1)S.push({rest:e.rest})});
+ const N=e.steps.length,t0=Date.now();
+ const next=i=>{if(i>=S.length){const m=Math.max(1,Math.round((Date.now()-t0)/6e4));logAct('exercise',e.name,{min:m});sheet(e.name+' সম্পন্ন 🎉',`<p>${N}টি ধাপ, ${m} মিনিট</p>`,[{t:'ঠিক আছে',c:'pr'}]);return}
+  const x=S[i],nx=S.slice(i+1).find(y=>!y.rest),idx=S.slice(0,i).filter(y=>!y.rest).length+1;
+  if(x.rest)sessionSheet({title:e.name+' · বিশ্রাম',sub:nx?'পরে: '+nx.s.name:'',duration:x.rest,onDone:()=>next(i+1)});
+  else{const tm=(x.s.t||e.targetType)==='time';sessionSheet({title:e.name+' · '+idx+'/'+N+' '+x.s.name,sub:nx?'পরে: '+nx.s.name:'শেষ ধাপ',duration:tm?x.s.qty:0,reps:tm?0:x.s.qty,count:tm,interval:e.stepInterval,onDone:()=>next(i+1)})}};
+ next(0)}
 
 // ===== WORK =====
 const REP={once:'একবার',daily:'প্রতিদিন',weekly:'সাপ্তাহিক'};
 function isDone(t){return t.repeat==='once'?t.completed:t.completedOn===today()}
 function pageWork(){const p=PROFS.find(x=>x.id===D.profession);
- if(!p)return empty('এখনো পেশা বাছা হয়নি')+`<button class="btn pr wide" onclick="pickProf()">+ পেশা বেছে নিন</button>`;
+ if(!p)return empty('এখনো পেশা বাছা হয়নি')+`<button class="btn pr wide" onclick="pickProf()">+ পেশা বেছে নিন</button>`+`<h2>YouTube</h2>`+ytCard();
  const ts=D.workTasks.filter(t=>t.professionId===p.id&&t.active!==false),dn=ts.filter(isDone).length;
  return `<div class="row"><h2>${p.icon} ${p.name}</h2><button class="btn sm" onclick="pickProf()">পেশা বদলান</button></div>`+card(`<b>${dn}/${ts.length} কাজ সম্পন্ন</b>`+progress(ts.length?dn/ts.length*100:0))+shiftCard()+
  `<div class="row"><h2>আজকের কাজ</h2><button class="btn sm pr" onclick="editTask('')">+ কাজ</button></div>`+
  (ts.map(t=>`<div class="item ${isDone(t)?'done':''}"><button class="chk" onclick="togTask('${t.id}')">${isDone(t)?'✓':''}</button><div class="grow" onclick="editTask('${t.id}')"><b>${esc(t.title)}</b><small>${t.time||'সময় নেই'} · ${REP[t.repeat]}${t.reminder==='yes'?' · 🔔':''}</small></div><button class="x" onclick="delItem('workTasks','${t.id}')">🗑</button></div>`).join('')||empty('কোনো কাজ নেই। + বোতাম থেকে যোগ করুন।'))+
- `<button class="btn wide" onclick="suggestTasks()">💡 প্রস্তাবিত কাজ</button>`}
+ `<button class="btn wide" onclick="suggestTasks()">💡 প্রস্তাবিত কাজ</button><h2>YouTube</h2>`+ytCard()}
 function pickProf(){profQ='';sheet('পেশা বেছে নিন',profPicker())}
 function suggestTasks(){const p=PROFS.find(x=>x.id===D.profession),ts=D.workTasks.filter(t=>t.professionId===p.id&&t.active!==false);sheet('প্রস্তাবিত কাজ',PGRP.map(g=>{const L=p.tasks.map((x,i)=>[x,i]).filter(a=>a[0].g===g&&!ts.some(t=>t.title===a[0].t));return L.length?`<small style="margin:8px 0 4px">${g}</small>`+L.map(a=>`<div class="item"><div class="grow">${a[0].t}</div><button class="btn sm" onclick="addPT('${p.id}',${a[1]})">যোগ করুন</button></div>`).join(''):''}).join('')||empty('সব প্রস্তাব যোগ করা হয়েছে'))}
 function setProf(id){D.profession=id;save();closeSheet();render()}
@@ -670,29 +715,11 @@ function viewPlan(){const td=today(),H=D.history.filter(h=>h.date===td),has=t=>H
 // ===== ROUTINES / PROFESSION PICKER / SEARCH / EXTRAS =====
 let rt=null,profQ='',gq='';
 const exLookup=id=>PRESETS.find(p=>p.id===id)||D.exercises.find(e=>e.id===id);
-function routinesHtml(){return `<div class="row"><h2>আমার রুটিন</h2><button class="btn sm pr" onclick="editRoutine('')">+ রুটিন তৈরি</button></div>`+(D.routines.map(r=>`<div class="item"><div class="grow" onclick="editRoutine('${r.id}')"><b>${esc(r.name)}</b><small>${r.items.length}টি ব্যায়াম · ${r.rounds} রাউন্ড · বিশ্রাম ${r.rest} সেকেন্ড</small></div><button class="btn sm pr" onclick="playRoutine('${r.id}')">▶</button></div>`).join('')||empty('নিজের রুটিন বানান'))}
-function editRoutine(id){const r=id&&D.routines.find(x=>x.id===id);rt=r?JSON.parse(JSON.stringify(r)):{id:uid(),name:'',rounds:1,rest:20,items:[]};rtView()}
-function rtView(){const o=PRESETS.concat(D.exercises.filter(e=>!e.presetId)).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
- sheet(rt.name||'নতুন রুটিন',`<label class="fl">নাম<input class="in" value="${esc(rt.name)}" onchange="rt.name=this.value.trim()"></label><div class="row2"><label class="fl">রাউন্ড<input class="in" type="number" min="1" value="${rt.rounds}" onchange="rt.rounds=Math.max(1,+this.value||1)"></label><label class="fl">বিশ্রাম (সেকেন্ড)<input class="in" type="number" min="0" value="${rt.rest}" onchange="rt.rest=Math.max(0,+this.value||0)"></label></div>`+
- rt.items.map((it,i)=>{const e=exLookup(it.pid)||{name:'?',targetType:'reps'};return `<div class="item"><div class="grow"><b>${esc(e.name)}</b><small>${e.targetType==='time'?'সেকেন্ড':'বার'}: <input type="number" min="1" value="${it.qty}" style="width:64px;min-height:36px" onchange="rt.items[${i}].qty=Math.max(1,+this.value||1)"></small></div><button class="x" onclick="rtMove(${i},-1)" aria-label="ওপরে">▲</button><button class="x" onclick="rtMove(${i},1)" aria-label="নিচে">▼</button><button class="x" onclick="rt.items.splice(${i},1);rtView()" aria-label="মুছুন">🗑</button></div>`}).join('')+
- `<div class="row2"><select class="in" id="rtA">${o}</select><button class="btn" style="margin-bottom:12px" onclick="rtAdd()">+ যোগ</button></div>`,
- [{t:'মুছুন',c:'bad',f:()=>{D.routines=D.routines.filter(x=>x.id!==rt.id);save();render()}},{t:'কপি',f:()=>{D.routines.push({...JSON.parse(JSON.stringify(rt)),id:uid(),name:(rt.name||'রুটিন')+' (কপি)'});save();render()}},{t:'সংরক্ষণ',c:'pr',f:rtSave}])}
-function rtMove(i,d){const j=i+d;if(j<0||j>=rt.items.length)return;[rt.items[i],rt.items[j]]=[rt.items[j],rt.items[i]];rtView()}
-function rtAdd(){const e=exLookup($('#rtA').value);if(e){rt.items.push({pid:e.id,qty:e.target});rtView()}}
-function rtSave(){if(!rt.name){toast('নাম দিন');return false}if(!rt.items.length){toast('ব্যায়াম যোগ করুন');return false}const i=D.routines.findIndex(x=>x.id===rt.id);if(i<0)D.routines.push(rt);else D.routines[i]=rt;save();toast('সংরক্ষণ করা হয়েছে');render()}
-function playRoutine(id){const r=D.routines.find(x=>x.id===id);if(!r)return;const S=[];
- for(let k=0;k<r.rounds;k++)r.items.forEach((it,i)=>{const e=exLookup(it.pid);if(e)S.push({e,qty:it.qty});if(r.rest&&!(k===r.rounds-1&&i===r.items.length-1))S.push({rest:r.rest})});
- const N=S.filter(x=>!x.rest).length,t0=Date.now();
- const next=i=>{if(i>=S.length){const m=Math.max(1,Math.round((Date.now()-t0)/6e4));logAct('exercise',r.name+' (রুটিন)',{min:m,routine:1});sheet('রুটিন সম্পন্ন 🎉',`<p>${esc(r.name)}: ${N}টি ধাপ, ${m} মিনিট</p>`,[{t:'ঠিক আছে',c:'pr'}]);return}
-  const s=S[i],nx=S.slice(i+1).find(x=>!x.rest),idx=S.slice(0,i).filter(x=>!x.rest).length+1;
-  if(s.rest)sessionSheet({title:r.name+' · বিশ্রাম',sub:nx?'পরে: '+nx.e.name:'',duration:s.rest,onDone:()=>next(i+1)});
-  else sessionSheet({title:r.name+' · '+idx+'/'+N+' '+s.e.name,sub:nx?'পরে: '+nx.e.name:'শেষ ধাপ',duration:s.e.targetType==='time'?s.qty:0,reps:s.e.targetType==='reps'?s.qty:0,interval:s.e.stepInterval,onDone:()=>next(i+1)})};
- next(0)}
 function profPicker(){return `<h2>আপনার পেশা বেছে নিন</h2><input class="in" placeholder="পেশা খুঁজুন..." value="${esc(profQ)}" oninput="profQ=this.value.trim();$('#pL').innerHTML=profGrid()"><div id="pL">${profGrid()}</div>`}
 function profGrid(){return Object.keys(PCATS).map(c=>{const L=PROFS.filter(p=>p.cat===c&&(p.name+p.id).includes(profQ));return L.length?`<h2>${PCATS[c][1]} ${PCATS[c][0]}</h2><div class="grid">${L.map(p=>`<button class="pc" onclick="setProf('${p.id}')">${p.name}</button>`).join('')}</div>`:''}).join('')||empty('পাওয়া যায়নি')}
 function viewSearch(){return `<input class="in" id="gq" placeholder="ব্যায়াম, পেশা, কাজ, ওষুধ..." value="${esc(gq)}" oninput="gq=this.value;$('#gR').innerHTML=searchRes()"><div id="gR">${searchRes()}</div>`}
 function searchRes(){const q=gq.trim().toLowerCase();if(!q)return empty('কিছু লিখে খুঁজুন');const m=x=>String(x||'').toLowerCase().includes(q);
- const G=[['ব্যায়াম',PRESETS.concat(D.exercises.filter(e=>!e.presetId)).filter(e=>m(e.name+(e.en||''))).map(e=>[e.name,e.en||'','exercise'])],['ধ্যান',MEDS.filter(e=>m(e.name+e.desc)).map(e=>[e.name,e.min+' মিনিট','exercise'])],['রুটিন',D.routines.filter(e=>m(e.name)).map(e=>[e.name,'','exercise'])],['পেশা',PROFS.filter(e=>m(e.name+e.id)).map(e=>[e.name,'পেশা বেছে নিন','work',e.id])],
+ const G=[['ব্যায়াম',PRESETS.concat(D.exercises.filter(e=>!e.presetId)).filter(e=>m(e.name+(e.en||''))).map(e=>[e.name,e.en||'','exercise'])],['ধ্যান',allMeds().filter(e=>m(e.name+e.desc)).map(e=>[e.name,e.min+' মিনিট','exercise'])],['পেশা',PROFS.filter(e=>m(e.name+e.id)).map(e=>[e.name,'পেশা বেছে নিন','work',e.id])],
  ['কাজ',D.workTasks.filter(e=>m(e.title)).map(e=>[e.title,'','work']).concat(PROFS.flatMap(p=>p.tasks.filter(x=>m(x.t)).map(x=>[x.t,p.name,'work'])).slice(0,6))],['পড়াশোনা',D.studyTasks.filter(e=>m(e.title+(e.subject||''))).map(e=>[e.title,e.subject||'','study'])],['ওষুধ',(medLocked()?[]:D.medicines).filter(e=>m(e.name)).map(e=>[e.name,e.dosage||'','medical'])],['অ্যাপয়েন্টমেন্ট',(medLocked()?[]:D.appointments).filter(e=>m(e.doctor+(e.specialty||''))).map(e=>[e.doctor,e.specialty||'','medical'])],['English',EV.filter(w=>m(w.w+w.b)).slice(0,6).map(w=>[w.w,w.b,'eng']).concat(ES.filter(q=>m(q.e+q.b)).slice(0,4).map(q=>[q.e,q.b,'eng']))],['📺 YouTube',D.youtubeChannels.flatMap(c=>[...(m(c.name+(c.handle||''))?[[c.name,c.handle||'','yt',c.id]]:[]),...c.videos.filter(v=>m(v.title)).map(v=>['🎬 '+v.title,c.name,'yt',c.id]),...c.tasks.filter(t=>m(t.title)).map(t=>['✓ '+t.title,c.name,'yt',c.id]),...c.schedules.filter(q=>m((q.title||'')+q.time)).map(q=>['🕐 '+f12(q.time)+' '+(q.title||''),c.name,'yt',c.id])])]];
  return G.filter(g=>g[1].length).map(g=>`<h2>${g[0]}</h2>`+g[1].slice(0,8).map(x=>`<div class="item" onclick="${x[2]==='eng'?`appState.engP='home';openView('eng')`:x[2]==='yt'?`appState.yt='${x[3]}';openView('ytc')`:(x[3]?`setProf('${x[3]}');`:'')+`navigateTo('${x[2]}')`}"><div class="grow"><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div></div>`).join('')).join('')||empty('কিছু পাওয়া যায়নি')}
 function apptList(old){const td=today(),L=D.appointments.filter(a=>!!(a.done||(a.date&&a.date<td))===old).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -723,7 +750,7 @@ function ytSlots(date,only){const L=[];D.youtubeChannels.forEach(c=>{if(only?c.i
 function ytCount(days,only){const r={total:0,published:0,missed:0,skipped:0,pending:0};for(let i=0;i<days;i++)ytSlots(dstr(dayAdd(-i)),only).forEach(x=>{r.total++;r[x.status]++});return r}
 const ytSum=r=>`<div class="stats">${stat(r.total,'মোট')}${stat(r.published,'Published')}${stat(r.pending,'Pending')}${stat(r.missed,'Missed')}${stat(r.skipped,'Skipped')}</div>`+progress(r.total?r.published/r.total*100:0)+`<small>${r.total?Math.round(r.published/r.total*100):0}% সম্পন্ন</small>`;
 function ytMark(cid,sid,date,st){const c=ytCh(cid),sc=c.schedules.find(x=>x.id===sid);c.history=c.history.filter(h=>!(h.scheduleId===sid&&h.date===date));c.history.push({id:uid(),channelId:cid,scheduleId:sid,date,time:sc.time,title:sc.title||'',status:st,completedAt:Date.now()});c.history=c.history.slice(-400);save();if(st==='published')logAct('youtube',c.name+' – '+f12(sc.time));else render()}
-function ytCard(){return card(`<b>📺 YouTube Channel Management</b><small>আপনার চ্যানেল ও প্রকাশনার সময়সূচি পরিচালনা করুন</small><button class="btn pr wide" onclick="openView('yt')">খুলুন</button>`)}
+function ytCard(){return `<div class="item"><span style="font-size:22px">📺</span><div class="grow"><b>YouTube</b><small>চ্যানেল ও প্রকাশনার সময়সূচি</small></div><button class="btn sm pr" onclick="openView('yt')">খুলুন</button></div>`}
 function ytOpen(id){appState.yt=id;openView('ytc')}
 function ytList(t){const days=t===0?[0]:t===1?[1]:[0,1,2,3,4,5,6];let h='';
  days.forEach(n=>{const d=dayAdd(n),ds=dstr(d),R=ytSlots(ds).map(x=>`<div class="item" style="border-left:4px solid ${YT_COL[x.c.accent]||YT_COL.teal}" onclick="ytOpen('${x.c.id}')"><div class="grow"><b>${f12(x.time)} — ${esc(x.c.name)}</b><small>${esc(x.sc.title||'Publish')} · ${YT_ST[x.status]}</small></div>${n===0&&x.status==='pending'?`<button class="btn sm pr" onclick="event.stopPropagation();ytMark('${x.c.id}','${x.sc.id}','${ds}','published')">✓</button>`:''}</div>`).concat(D.youtubeChannels.flatMap(c=>c.videos.filter(v=>v.date===ds&&v.status!=='Published').map(v=>`<div class="item" onclick="ytOpen('${c.id}')"><div class="grow"><b>🎬 ${f12(v.time)} ${esc(v.title)}</b><small>${esc(c.name)} · ${v.status}</small></div></div>`)));
@@ -917,8 +944,8 @@ function viewEng(){const p=appState.engP||'home';return `<div class="row"><h2>�
 // ===== SETTINGS / PROFILE =====
 function setS(k,v){D.settings[k]=v;if(k==='lang')langSync();save();if(k==='theme')applyTheme();render();if(k==='lang')i18nRefresh()}
 function setR(k,v){D.settings.remind[k]=v;save();if(v)askPerm()}
-function viewSettings(){const s=D.settings,R=[['exercise','ব্যায়াম'],['work','কাজ'],['study','পড়াশোনা'],['medicine','ওষুধ'],['water','পানি'],['meal','খাবার']];
- return `<h2>সাধারণ</h2>`+setRow('ভাষা',selHtml([['bn','বাংলা'],['en','English']],s.lang,"setS('lang',this.value)"))+setRow('থিম',selHtml([['light','লাইট'],['dark','ডার্ক'],['system','সিস্টেম']],s.theme,"setS('theme',this.value)"))+
+function viewSettings(){const s=D.settings,R=[['exercise','ব্যায়াম'],['work','কাজ'],['study','পড়াশোনা'],['medicine','ওষুধ'],['water','পানি'],['meal','খাবার']],MR=[['🏥','চিকিৎসা',"navigateTo('medical')"],['🗓️','আজকের পরিকল্পনা',"openView('plan')"],['🇬🇧','English শেখা',"appState.engP='home';openView('eng')"],['🔎','খুঁজুন',"openView('search')"],['✅','হ্যাবিট মার্কার',"openView('habits')"]];
+ return `<h2 style="margin-top:6px">আরও</h2><div class="grid" style="grid-template-columns:repeat(3,1fr)">${MR.map(a=>`<button class="pc" onclick="${a[2]}"><span>${a[0]}</span>${a[1]}</button>`).join('')}</div><h2>সাধারণ</h2>`+setRow('ভাষা',selHtml([['bn','বাংলা'],['en','English']],s.lang,"setS('lang',this.value)"))+setRow('থিম',selHtml([['light','লাইট'],['dark','ডার্ক'],['system','সিস্টেম']],s.theme,"setS('theme',this.value)"))+
  `<h2>নোটিফিকেশন</h2>`+R.map(r=>setRow(r[1]+' রিমাইন্ডার',toggle(s.remind[r[0]],`setR('${r[0]}',this.checked)`))).join('')+`<p class="mu">অ্যাপ খোলা থাকলে রিমাইন্ডার কাজ করে। অ্যাপ বন্ধ থাকলেও পেতে নিচে "পুশ নোটিফিকেশন" চালু করুন।</p>`+
  `<h2>ব্যায়াম</h2>`+setRow('গণনার ভাষা',selHtml([['bn','বাংলা'],['en','English']],s.counterLang,"setS('counterLang',this.value)"))+
  `<div class="item"><div class="grow">ডিফল্ট ব্যবধান: <b id="iv">${s.interval}</b> সেকেন্ড<input type="range" min="0.1" max="10" step="0.1" value="${s.interval}" style="width:100%;height:36px" oninput="$('#iv').textContent=this.value" onchange="setS('interval',+this.value)"></div></div>`+
@@ -935,14 +962,14 @@ function viewProfile(){const td=today(),med=D.medicines.length,tk=D.medicines.fi
 // ===== HABIT MARKER =====
 function hbItems(){const td=today(),h=D.history,ms=D.meals[td]||{},p=PROFS.find(x=>x.id===D.profession),I=[];
  D.exercises.forEach(e=>I.push(['🏃 ব্যায়াম',e.name,tgtText(e),h.some(x=>x.type==='exercise'&&x.date===td&&x.title===e.name),`hbAct('exercise','${e.id}')`]));
- (D.myMeds||[]).map(id=>MEDS.find(x=>x.id===id)).filter(Boolean).forEach(m=>I.push(['🧘 ধ্যান ও শ্বাস',m.name,m.min+' মিনিট',h.some(x=>x.type==='meditation'&&x.date===td&&x.title===m.name),`hbAct('meditation','${m.id}')`]));
+ (D.myMeds||[]).map(id=>medOf(id)).filter(Boolean).forEach(m=>I.push(['🧘 ধ্যান ও শ্বাস',m.name,m.min+' মিনিট',h.some(x=>x.type==='meditation'&&x.date===td&&x.title===m.name),`hbAct('meditation','${m.id}')`]));
  if(p)D.workTasks.filter(t=>t.professionId===p.id&&t.active!==false).forEach(t=>I.push(['💼 কাজ',t.title,t.time||'',isDone(t),`togTask('${t.id}')`]));
  D.studyTasks.forEach(t=>I.push(['📚 পড়াশোনা',t.title,t.subject||'',!!t.done,`togStudy('${t.id}')`]));
  D.medicines.forEach(m=>I.push(medLocked()?['💊 ওষুধ','🔒 লক করা আছে','',D.medLog[td+'|'+m.id]==='taken','medUnlock()']:['💊 ওষুধ',m.name,[m.dosage,m.time].filter(Boolean).join(' · '),D.medLog[td+'|'+m.id]==='taken',`hbMed('${m.id}')`]));
  MEALS.forEach(m=>I.push(['🍎 খাবার ও পানি',m[1],'',ms[m[0]]===true,`togMeal('${m[0]}')`]));
  I.push(['🍎 খাবার ও পানি','পানির লক্ষ্য (চাপলে +২৫০)',(D.water[td]||0)+'/'+D.waterTarget+' মি.লি.',(D.water[td]||0)>=D.waterTarget,'addWater(250)']);
  return I}
-function hbAct(type,id){const td=today(),n=(type==='exercise'?D.exercises.find(x=>x.id===id):MEDS.find(x=>x.id===id)).name,m=D.history.filter(x=>x.type===type&&x.date===td&&x.title===n);
+function hbAct(type,id){const td=today(),n=(type==='exercise'?D.exercises.find(x=>x.id===id):medOf(id)).name,m=D.history.filter(x=>x.type===type&&x.date===td&&x.title===n);
  if(!m.length)logAct(type,n,{min:0,marked:1});else if(m.every(x=>x.meta&&x.meta.marked)){D.history=D.history.filter(x=>!m.includes(x));save();render()}else toast('সেশনের মাধ্যমে আজ আগেই সম্পন্ন হয়েছে')}
 function hbMed(id){const k=today()+'|'+id;if(D.medLog[k]==='taken'){{const mm=D.medicines.find(x=>x.id===id);if(mm)medStockAdj(mm,'taken',undefined)}delete D.medLog[k];const m=D.medicines.find(x=>x.id===id),i=D.history.map(x=>x.type==='medicine'&&x.date===today()&&x.title===m.name).lastIndexOf(true);if(i>=0)D.history.splice(i,1);save();render()}else setMed(id,'taken')}
 function viewHabits(){const I=hbItems(),dn=I.filter(x=>x[3]).length;let g='';
@@ -950,8 +977,6 @@ function viewHabits(){const I=hbItems(),dn=I.filter(x=>x[3]).length;let g='';
  (I.length?I.map(x=>{const h=x[0]!==g?(g=x[0],`<h2>${x[0]}</h2>`):'';return h+`<div class="item ${x[3]?'done':''}"><button class="chk" onclick="${x[4]}">${x[3]?'✓':''}</button><div class="grow"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></div></div>`}).join(''):empty('এখনো কোনো আইটেম যোগ করা হয়নি'))}
 
 // ===== TODAY (HOME) =====
-function openMore(){const L=[['🏥','চিকিৎসা',"navigateTo('medical')"],['🗓️','আজকের পরিকল্পনা',"openView('plan')"],['🇬🇧','English শেখা',"appState.engP='home';openView('eng')"],['📺','YouTube',"openView('yt')"],['🔎','খুঁজুন',"openView('search')"],['✅','হ্যাবিট মার্কার',"openView('habits')"]];
- sheet('আরও',`<div class="grid">${L.map(a=>`<button class="pc" onclick="closeSheet();${a[2]}"><span>${a[0]}</span>${a[1]}</button>`).join('')}</div>`)}
 function pageToday(){const h=new Date().getHours(),nm=D.profile.name,I=hbItems(),dn=I.filter(x=>x[3]).length,pc=I.length?Math.round(dn/I.length*100):0,td=today(),w=D.water[td]||0,
  hi=h<5?'শুভ রাত্রি':h<12?'শুভ সকাল':h<16?'শুভ দুপুর':h<19?'শুভ বিকেল':'শুভ সন্ধ্যা',C=2*Math.PI*42,rest=I.filter(x=>!x[3]).slice(0,6),
  days=[0,1,2,3,4,5,6].map(i=>{const d=dayAdd(i-6),k=dstr(d);return{n:D.history.filter(x=>x.date===k).length,l:d.toLocaleDateString(i18nLoc(),{weekday:'short'})}}),mx=Math.max(1,...days.map(x=>x.n)),
@@ -1074,15 +1099,15 @@ function autoCompact(){try{if(!D.settings.histAuto||!D.onboarded||compactBlock()
 setTimeout(autoCompact,20000);setInterval(autoCompact,10*60*1e3);
 
 // ===== NAVIGATION =====
-const NAV=[['today','🏠','আজ'],['exercise','🏃','ব্যায়াম'],['work','💼','কাজ'],['study','📚','পড়া'],['food','🍎','খাবার'],['more','☰','আরও']];
+const NAV=[['today','🏠','আজ'],['exercise','🏃','ব্যায়াম'],['work','💼','কাজ'],['study','📚','পড়া'],['food','🍎','খাবার'],['settings','⚙️','সেটিংস']];
 const PAGES={today:pageToday,exercise:pageExercise,work:pageWork,study:pageStudy,medical:medPage,food:pageFood};
 function navigateTo(p){appState.currentPage=p;appState.view='';render();scrollTo(0,0)}
-function openView(v){appState.view=v;render();scrollTo(0,0)}
-function closeView(){appState.view='';render()}
+function openView(v){appState.from=appState.view==='settings'&&v!=='settings'?'settings':'';appState.view=v;render();scrollTo(0,0)}
+function closeView(){appState.view=appState.from||'';appState.from='';render()}
 function renderPage(){const v=appState.view;return v==='report'?viewReport():v==='habits'?viewHabits():v==='eng'?viewEng():v==='yt'?viewYT():v==='ytc'?viewYTC():v==='search'?viewSearch():v==='plan'?viewPlan():v==='notif'?viewNotif():v==='profile'?viewProfile():v==='settings'?viewSettings():PAGES[appState.currentPage]()}
 function render(){const v=appState.view,y=scrollY;
  $('#app').innerHTML=(v?`<button class="btn sm" onclick="closeView()">← ফিরে যান</button>`:'')+renderPage();
- $('#nav').innerHTML=NAV.map(n=>`<button class="${(n[0]==='more'?(v?!['notif','profile','settings'].includes(v):appState.currentPage==='medical'):(!v&&n[0]===appState.currentPage))?'on':''}" onclick="${n[0]==='more'?'openMore()':"navigateTo('"+n[0]+"')"}"><span>${n[1]}</span>${n[2]}</button>`).join('');
+ $('#nav').innerHTML=NAV.map(n=>`<button class="${(n[0]==='settings'?(v==='settings'||(!v&&appState.currentPage==='medical')):(!v&&n[0]===appState.currentPage))?'on':''}" onclick="${n[0]==='settings'?"openView('settings')":"navigateTo('"+n[0]+"')"}"><span>${n[1]}</span>${n[2]}</button>`).join('');
  const u=D.notifications.filter(n=>!n.read).length;const b=$('#bdg');b.textContent=u>9?'9+':u;b.style.display=u?'block':'none';try{const H=hbItems();$('#hbp').textContent=H.filter(x=>x[3]).length+'/'+H.length}catch(e){}scrollTo(0,y)}
 function logout(){confirmBox('এই ডিভাইস থেকে প্রোফাইল সেশন বন্ধ করতে চান? (ডেটা মুছবে না)',()=>{D.locked=true;save();showOverlay()})}
 
